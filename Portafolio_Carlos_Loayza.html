@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portafolio Carlos Loayza Osorio</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4}
+header{background:#111827;color:#fff;padding:20px;text-align:center}
+.wrap{max-width:1200px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.card{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+iframe{width:100%;height:500px;border:0}
+.card h3{padding:12px;margin:0}
+.admin{display:none;background:#fff;padding:15px;border-radius:10px;margin-bottom:20px}
+input{width:100%;padding:10px;margin:5px 0}
+button{padding:10px 15px}
+.top{display:flex;justify-content:flex-end;gap:10px;margin-bottom:15px}
+</style>
+</head>
+<body>
+<header><h1>Portafolio Carlos Loayza Osorio</h1></header>
+<div class="wrap">
+<div class="top">
+<button onclick="login()">Acceso Administrador</button>
+</div>
+
+<div class="admin" id="admin">
+<h2>Administración</h2>
+<input id="title" placeholder="Título del video">
+<input id="url" placeholder="URL TikTok">
+<button onclick="addVideo()">Agregar Video</button>
+</div>
+
+<div class="grid" id="videos"></div>
+</div>
+
+<script>
+const defaultVideos=[
+["Video 1","7471389566029548805"],
+["Video 2","7613126380103945488"],
+["Video 3","7610922394378702081"],
+["Video 4","7587564528947318037"],
+["Video 5","7531172366135659782"],
+["Video 6","7429836287424679173"]
+];
+
+let videos=JSON.parse(localStorage.getItem("portfolioVideos")||"null");
+if(!videos){
+ videos=defaultVideos.map(v=>({title:v[0],id:v[1]}));
+ localStorage.setItem("portfolioVideos",JSON.stringify(videos));
+}
+
+function render(){
+ const c=document.getElementById("videos");
+ c.innerHTML="";
+ videos.forEach((v,i)=>{
+ c.innerHTML+=`<div class="card">
+ <iframe src="https://www.tiktok.com/embed/${v.id}" allowfullscreen></iframe>
+ <h3>${v.title}</h3>
+ ${document.getElementById('admin').style.display==='block'?
+ `<div style="padding:10px"><button onclick="delVideo(${i})">Eliminar</button></div>`:''}
+ </div>`;
+ });
+}
+function login(){
+ const p=prompt("Contraseña administrador:");
+ if(p==="Carlos2026"){
+   document.getElementById("admin").style.display="block";
+   render();
+ }else if(p!==null){alert("Contraseña incorrecta");}
+}
+function addVideo(){
+ const t=document.getElementById("title").value;
+ const u=document.getElementById("url").value;
+ const m=u.match(/video\/(\d+)/);
+ if(!m)return alert("URL inválida");
+ videos.push({title:t,id:m[1]});
+ localStorage.setItem("portfolioVideos",JSON.stringify(videos));
+ render();
+}
+function delVideo(i){
+ videos.splice(i,1);
+ localStorage.setItem("portfolioVideos",JSON.stringify(videos));
+ render();
+}
+render();
+</script>
+</body>
+</html>
